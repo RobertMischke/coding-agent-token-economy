@@ -7,8 +7,21 @@ dotnet restore
 # Their Python packages go into a repository-local directory, because the
 # system interpreter may be externally managed (PEP 668).
 if [ "$(uname -s)" = Linux ]; then
-  python3 -m pip install --quiet --disable-pip-version-check --upgrade \
-    --target .agent-studio/.python -r scripts/requirements-language.txt
+  # pip may be absent on a host (it can live in a per-user site directory that
+  # another runner account does not see), so install only what is missing.
+  language_missing=
+  while IFS= read -r requirement; do
+    case "$requirement" in ''|'#'*) continue ;; esac
+    name=${requirement%%==*}
+    version=${requirement#*==}
+    if [ ! -d ".agent-studio/.python/$name-$version.dist-info" ]; then
+      language_missing=yes
+    fi
+  done < scripts/requirements-language.txt
+  if [ -n "$language_missing" ]; then
+    python3 -m pip install --quiet --disable-pip-version-check --upgrade \
+      --target .agent-studio/.python -r scripts/requirements-language.txt
+  fi
 
   # The headless-browser checks need Chromium. Without CHROME_PATH,
   # scripts/headless-browser.mjs takes the headless shell installed here by a
