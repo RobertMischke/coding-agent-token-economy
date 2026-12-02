@@ -102,3 +102,6 @@ results/*
 .agent-studio/.python/
 # Playwright and its Chromium for the website browser checks, same origin
 .agent-studio/.playwright/
+
+# Runner home directories (HOME inside the workspace)
+/.local/
